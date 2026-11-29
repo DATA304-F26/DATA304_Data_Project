@@ -1,0 +1,14 @@
+Cleaning report (2026-11-19T18:48:55+00:00)
+Input files: 1
+Raw rows loaded: 60
+Rows by platform: {"airbnb": 60}
+Exact duplicates removed (same platform+id): 0
+Final rows: 60
+
+DATA-QUALITY NOTES
+  beds: 2 missing of 60
+  price_nights values: {"5": 60}
+  price_currency values: {"USD": 60}
+  approximate (non-exact) coordinates: 26
+  listings with >1000 reviews (check outliers): 2
+  property_type values: {"Entire home": 35, "Entire rental unit": 7, "Entire cabin": 5, "Entire condo": 4, "Entire townhouse": 3, "Entire guesthouse": 2, "Entire villa": 1, "Barn": 1, "Entire serviced apartment": 1, "Entire guest suite": 1}
