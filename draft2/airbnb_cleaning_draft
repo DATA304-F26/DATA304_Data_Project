@@ -1,0 +1,111 @@
+import argparse
+import ast
+import json
+import math
+import re
+
+import numpy as np
+import pandas as pd
+
+CITIES = {
+    "New York City": (40.7128, -74.0060, 40),
+    "Los Angeles": (34.0522, -118.2437, 50),
+    "Chicago": (41.8781, -87.6298, 40),
+    "Houston": (29.7604, -95.3698, 45),
+    "Boston": (42.3601, -71.0589, 30),
+}
+
+DROP_COLS = ["url", "images", "thumbnail"]
+
+
+def parse_obj(value):
+    if isinstance(value, (dict, list)):
+        return value
+    if not isinstance(value, str) or not value.strip():
+        return None
+    for parser in (ast.literal_eval, json.loads):
+        try:
+            return parser(value)
+        except (ValueError, SyntaxError):
+            continue
+    return None
+
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
+    a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+    return 6371 * 2 * np.arcsin(np.sqrt(a))
+
+
+def split_coordinates(df):
+    coords = df["coordinates"].map(parse_obj)
+
+    def pick(c, *keys):
+        if isinstance(c, dict):
+            for k in keys:
+                if k in c:
+                    return c[k]
+        return np.nan
+
+    df["latitude"] = pd.to_numeric(coords.map(lambda c: pick(c, "lat", "latitude")), errors="coerce")
+    df["longitude"] = pd.to_numeric(coords.map(lambda c: pick(c, "lng", "lon", "longitude")), errors="coerce")
+    return df.drop(columns="coordinates")
+
+
+def split_room_info(df):
+    def first_number(items, word):
+        for item in items:
+            m = re.search(rf"(\d+(?:\.\d+)?)\s*(?:[A-Za-z-]+\s+)*{word}", item, re.I)
+            if m:
+                return float(m.group(1))
+            if word == "bedroom" and re.search(r"studio", item, re.I):
+                return 0.0
+        return np.nan
+    parsed = df["roomInfo"].map(parse_obj).map(lambda x: x if isinstance(x, list) else [])
+    df["bedrooms"] = parsed.map(lambda x: first_number(x, "bedroom"))
+    df["beds"] = parsed.map(lambda x: first_number(x, "bed"))
+    df["bathrooms"] = parsed.map(lambda x: first_number(x, "bath"))
+    return df.drop(columns="roomInfo")
+
+
+def split_category_ratings(df):
+    parsed = df["categoryRatings"].map(parse_obj).map(lambda x: x if isinstance(x, dict) else {})
+    ratings = pd.DataFrame(parsed.tolist(), index=df.index).apply(pd.to_numeric, errors="coerce")
+    return pd.concat([df.drop(columns="categoryRatings"), ratings], axis=1)
+
+
+def filter_cities(df):
+    best_city = pd.Series(pd.NA, index=df.index, dtype="object")
+    best_dist = pd.Series(np.inf, index=df.index)
+    for city, (lat, lon, radius) in CITIES.items():
+        dist = haversine_km(df["latitude"], df["longitude"], lat, lon)
+        closer = (dist <= radius) & (dist < best_dist)
+        best_city[closer] = city
+        best_dist[closer] = dist[closer]
+    df["city"] = best_city
+    return df[df["city"].notna()].copy()
+
+def clean(df, city_filter=True):
+    df = df.drop(columns=[c for c in DROP_COLS if c in df.columns])
+    df = split_coordinates(df)
+    df = split_room_info(df)
+    df = split_category_ratings(df)
+    if city_filter:
+        before = len(df)
+        df = filter_cities(df)
+        print(f"City filter: kept {len(df)} of {before} listings")
+    return df.reset_index(drop=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("input")
+    ap.add_argument("output")
+    ap.add_argument("--no-city-filter", action="store_true")
+    args = ap.parse_args()
+
+    raw = pd.read_csv(args.input)
+    cleaned = clean(raw, city_filter=not args.no_city_filter)
+    cleaned.to_csv(args.output, index=False)
+    print(f"Wrote {len(cleaned)} rows x {cleaned.shape[1]} columns to {args.output}")
+
