@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------------------
+# Pipeline settings. Edit this file instead of the Python code.
+#
+#   ./run_pipeline.sh               scrape (using the settings below), then clean
+#   ./run_pipeline.sh --clean-only  rebuild data/processed/ from data/raw/ only
+#
+# Any value can also be overridden for one run from the command line, e.g.
+#   python scripts/scrape.py --city "Austin, TX" --max-listings 25
+# ---------------------------------------------------------------------------
+
+scrape:
+  # Which sites to scrape. Allowed: airbnb, vrbo
+  # (vrbo needs VRBO_PROXY_URL in .env; it is skipped with a warning otherwise)
+  platforms:
+    - airbnb
+    - vrbo
+
+  # Search locations, written "City, ST". One raw file is saved per platform per city.
+  cities:
+    - "Boston, MA"
+    - "Chicago, IL"
+    - "Los Angeles, CA"
+    - "Nashville, TN"
+    - "New York, NY"
+
+  # Maximum number of NEW listings to collect per platform, per city.
+  max_listings: 100
+
+  # Stay dates used for prices. Leave check_in empty to use today + days_until_check_in.
+  check_in:                 # e.g. 2026-12-14
+  days_until_check_in: 14
+  nights: 5
+
+  # Airbnb search filters
+  adults: 2
+  airbnb_room_types:
+    - "Entire home/apt"
+
+  # false = skip listings already saved somewhere in data/raw/ (so each run adds new ones)
+  # true  = collect them again
+  include_existing: false
+
+clean:
+  # Folders whose raw .csv / .json files are cleaned into the final dataset.
+  input_dirs:
+    - data/raw/airbnb
+    - data/raw/vrbo
+  output_csv: data/processed/listings_clean.csv
+  report: data/processed/cleaning_report.md
+
+paths:
+  # Where the scraper writes. New files go to <raw_dir>/<platform>/.
+  raw_dir: data/raw

@@ -1,5 +1,17 @@
-# Python bytecode
+# Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
 
+# Secrets - never commit real API keys / proxy URLs
+.env
+
+# OS / editor
 .DS_Store
+.vscode/
+.idea/
+
+# Office lock files
+~$*

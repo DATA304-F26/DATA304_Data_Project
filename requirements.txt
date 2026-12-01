@@ -1,11 +1,17 @@
-# Scraping (src/parsers)
+# Python 3.11+ (developed and tested on 3.14).
+
+# Settings file (config.yaml)
+pyyaml>=6.0
+
+# Scraping (src/run_scrape.py, src/parsers/)
 apify>=2.0
 curl_cffi>=0.7
 
-# Data wrangling & analysis (draft2/, notebooks/)
+# Cleaning (src/cleaning/)
 pandas>=2.0
 numpy>=1.26
-matplotlib>=3.8
 
-# Running notebooks/explore.ipynb
+# Notebooks (notebooks/) and plots
 jupyter
+nbformat>=5.9
+matplotlib>=3.8
