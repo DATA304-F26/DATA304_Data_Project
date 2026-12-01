@@ -11,7 +11,7 @@ import math
 import re
 from datetime import datetime
 
-from .constants import COUNTRIES, CURRENCIES, LIST_SEP, NULL_STRINGS, US_STATES
+from .constants import CURRENCIES, LIST_SEP, NULL_STRINGS, US_STATES
 
 
 def blank(v) -> bool:
@@ -144,22 +144,21 @@ def norm_state(s):
     return US_STATES.get(s.lower(), s.upper() if len(s) == 2 else s)
 
 
-def norm_country(s):
-    if blank(s):
-        return None
-    s = str(s).strip()
-    return COUNTRIES.get(s.lower(), s.upper() if len(s) == 2 else s)
+# Personal contact details hosts sometimes write into free text. Phone numbers must not be
+# preceded by a letter or dash, so short-term-rental permit numbers ("STR-005300-2024") are kept.
+_PHONE = r"(?<![\w-])(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]?\d{3}[-. ]\d{4}(?![\w-])"
+_EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+_PROFILE_LINK = r"(?:https?://)?(?:www\.)?airbnb\.[a-z.]+/users/show/\d+"
+REDACTED = "[removed]"
 
 
-def clean_neighborhood(s):
-    """Vrbo puts location highlights here ('8 min drive to the beach'); keep only real
-    neighbourhood names ('Within Manhattan' -> 'Manhattan')."""
-    s = norm_text(s)
-    if not s:
-        return None
-    if re.search(r"\b(min|mins|minute|minutes|hr|hour)\b.*\b(walk|drive)\b", s, re.I):
-        return None
-    return re.sub(r"^within\s+", "", s, flags=re.I) or None
+def redact_contacts(s):
+    """Replace phone numbers, email addresses and host-profile links with '[removed]'."""
+    if not isinstance(s, str):
+        return s
+    for pattern in (_PROFILE_LINK, _EMAIL, _PHONE):
+        s = re.sub(pattern, REDACTED, s, flags=re.I)
+    return s
 
 
 def clean_description(s):

@@ -6,14 +6,13 @@ maps both onto the same set of columns (see constants.OUTPUT_COLUMNS).
 
 from __future__ import annotations
 
-import json
 import re
 
 from .constants import AMENITY_FLAGS, CITY_ALIASES, CITY_CENTERS, LIST_SEP, RATING_SCALE
 from .parse import (
-    blank, city_slug, clean_description, clean_neighborhood, coalesce_bool, haversine_km,
-    join_list, nights_from, norm_country, norm_state, norm_text, parse_price, parse_room_counts,
-    parse_time, response_rate_pct, split_location, split_property_type, to_bool, to_float, to_int,
+    blank, city_slug, clean_description, coalesce_bool, haversine_km,
+    join_list, nights_from, norm_state, norm_text, parse_price, parse_room_counts,
+    parse_time, redact_contacts, response_rate_pct, split_location, split_property_type, to_bool, to_float, to_int,
 )
 
 
@@ -40,9 +39,7 @@ def search_city_for(r: dict, known_cities: dict[str, str]) -> str | None:
 def identity(r: dict, out: dict) -> None:
     out["platform"] = (norm_text(r.get("platform")) or r.get("_platform_hint") or "").lower() or None
     out["id"] = str(r["id"]).strip() if not blank(r.get("id")) else None
-    out["url"] = norm_text(r.get("url"))
     out["name"] = norm_text(r.get("name"))
-    out["headline"] = norm_text(r.get("headline"))
     ptype, extra = split_property_type(r.get("propertyType"))
     out["property_type"] = ptype
     out["room_type"] = norm_text(r.get("roomType"))
@@ -51,17 +48,15 @@ def identity(r: dict, out: dict) -> None:
 
 def location(r: dict, out: dict, known_cities: dict[str, str]) -> None:
     addr, coord = _dict(r.get("address")), _dict(r.get("coordinates"))
-    city, state, country = split_location(r.get("locationSubtitle"))
+    city, state, _ = split_location(r.get("locationSubtitle"))
     city = addr.get("city") or city
     state = addr.get("province") or state
-    country = addr.get("countryCode") or country
-    out["search_city"] = search_city_for(r, known_cities)
+    out["search_city"] = search_city_for(r, known_cities)  # internal: sorting + market, not output
     out["market"] = out["search_city"].split(",")[0].strip() if out["search_city"] else None
     city = CITY_ALIASES.get(norm_text(city), norm_text(city))
-    out["city"], out["state"], out["country"] = city, norm_state(state), norm_country(country)
-    out["neighborhood"] = clean_neighborhood(r.get("neighborhood"))
-    out["address_line"] = norm_text(addr.get("full"))
-    out["postal_code"] = norm_text(str(addr["postalCode"])) if not blank(addr.get("postalCode")) else None
+    if blank(state) and city and city == out["market"] and "," in (out["search_city"] or ""):
+        state = out["search_city"].split(",")[-1]  # no state in the raw address: use the searched market's
+    out["city"], out["state"] = city, norm_state(state)
     lat, lng = to_float(coord.get("lat")), to_float(coord.get("lng"))
     if lat is not None and lng is not None and not (-90 <= lat <= 90 and -180 <= lng <= 180 and (lat, lng) != (0, 0)):
         lat = lng = None  # impossible coordinates
@@ -84,8 +79,8 @@ def size(r: dict, out: dict, extra_texts: list[str]) -> None:
 def price(r: dict, out: dict) -> None:
     """Airbnb: priceLabel is the TOTAL for the stay, qualifier is 'for 5 nights'.
     Vrbo:   priceLabel is PER NIGHT, qualifier is '$570 for 3 nights' (the total)."""
-    label_amt, cur = parse_price(r.get("priceLabel"))
-    qual_amt, qual_cur = parse_price(r.get("priceQualifier")) if re.search(r"\d", str(r.get("priceQualifier") or "")) else (None, None)
+    label_amt, _ = parse_price(r.get("priceLabel"))
+    qual_amt, _ = parse_price(r.get("priceQualifier")) if re.search(r"\d", str(r.get("priceQualifier") or "")) else (None, None)
     if qual_amt is not None and not re.search(r"[$€£]", str(r.get("priceQualifier"))):
         qual_amt = None  # e.g. "for 5 nights": the number is the night count, not money
     nights = nights_from(r.get("priceQualifier")) or to_int(r.get("nights"))
@@ -102,7 +97,6 @@ def price(r: dict, out: dict) -> None:
     out["price_total"], out["price_nights"], out["price_per_night"] = total, nights, per_night
     out["price_original_per_night"] = orig_per_night
     out["is_discounted"] = (orig_per_night > per_night) if orig_per_night is not None and per_night is not None else False
-    out["price_currency"] = cur or qual_cur
 
 
 def ratings(r: dict, out: dict) -> None:
@@ -130,15 +124,12 @@ def ratings(r: dict, out: dict) -> None:
 
 def host_fields(r: dict, out: dict) -> None:
     host = _dict(r.get("host"))
-    out["host_name"] = norm_text(host.get("name"))
     out["host_is_verified"] = to_bool(host.get("isVerified"))
     out["host_rating_count"] = to_int(host.get("ratingCount"))
     out["host_rating_avg"] = to_float(host.get("ratingAverage"))
     out["host_years_hosting"] = to_int(host.get("yearsHosting"))
     out["host_response_rate_pct"] = response_rate_pct(host.get("responseRate"))
     out["host_response_time"] = norm_text(host.get("responseTime"))
-    out["host_profile_url"] = norm_text(host.get("profileUrl"))
-    out["host_info_text"] = clean_description(r.get("hostInfo"))
 
 
 def amenities(r: dict, out: dict) -> None:
@@ -149,8 +140,6 @@ def amenities(r: dict, out: dict) -> None:
     for col, pattern in AMENITY_FLAGS.items():
         out[col] = bool(re.search(pattern, blob)) if items else None
     out["amenities"] = LIST_SEP.join(items) if items else None
-    abc = r.get("amenitiesByCategory")
-    out["amenities_by_category"] = json.dumps(abc, ensure_ascii=False, sort_keys=True) if isinstance(abc, dict) and abc else None
 
 
 def rules(r: dict, out: dict) -> None:
@@ -166,18 +155,16 @@ def rules(r: dict, out: dict) -> None:
     low = " ; ".join(rule_list).lower()
     out["pets_allowed"] = (False if re.search(r"no pets|pets not allowed", low)
                            else True if re.search(r"pets allowed|pets welcome|pets are allowed", low) else None)
-    out["house_rules"] = LIST_SEP.join(rule_list) if rule_list else None
+    out["house_rules"] = redact_contacts(LIST_SEP.join(rule_list)) if rule_list else None
 
 
 def text_and_provenance(r: dict, out: dict) -> None:
-    out["description"] = clean_description(r.get("description"))
-    out["seo_title"] = norm_text(r.get("seoTitle"))
-    out["meta_description"] = norm_text(r.get("metaDescription"))
-    out["search_rank"] = to_int(r.get("search_rank"))
+    out["description"] = redact_contacts(clean_description(r.get("description")))
+    out["search_rank"] = to_int(r.get("search_rank"))  # internal: sort order only, not output
     out["check_in"] = norm_text(r.get("check_in"))
     out["check_out"] = norm_text(r.get("check_out"))
     out["scraped_at"] = norm_text(r.get("scraped_at")) or r.get("_file_ts")
-    out["source_file"] = r.get("_source_file")
+    out["source_file"] = r.get("_source_file")  # internal: de-duplication tie-break, not output
 
 
 def clean_row(r: dict, known_cities: dict[str, str] | None = None) -> dict:

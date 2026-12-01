@@ -6,6 +6,7 @@ Modules, in the order the data flows through them:
     transform.py  map one raw listing onto the clean column set
     pipeline.py   combine, drop bad rows, de-duplicate, order + type columns, write files
     quality.py    data-quality summary for the cleaning report
+    validate.py   integration & validation checks (counts, keys, ranges, spot checks, overlap)
     constants.py  lookup tables and the output column list
 """
 

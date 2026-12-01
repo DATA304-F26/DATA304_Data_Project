@@ -1,6 +1,6 @@
 """Step 4 - Build the final table.
 
-load -> clean every row -> drop unusable rows -> de-duplicate -> order columns -> report.
+load -> clean every row -> drop unusable rows -> de-duplicate -> order columns -> validate -> report.
 """
 
 from __future__ import annotations
@@ -15,10 +15,11 @@ from .load import find_raw_files, load_rows
 from .parse import city_slug
 from .quality import md_table, quality_notes
 from .transform import clean_row
+from .validate import validation_report
 
 # Typed columns, so the CSV round-trips cleanly (integers stay integers even with blanks).
 INT_COLUMNS = ["guests", "price_nights", "rating_scale", "reviews_count", "host_rating_count",
-               "host_years_hosting", "amenities_count", "search_rank"]
+               "host_years_hosting", "amenities_count"]
 BOOL_COLUMNS = ["is_exact_location", "is_discounted", "is_guest_favorite", "is_superhost",
                 "host_is_verified", "pets_allowed"]
 
@@ -46,13 +47,15 @@ def deduplicate(df: pd.DataFrame, report: list[str]) -> pd.DataFrame:
 
 
 def order_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Sort rows, then keep only OUTPUT_COLUMNS (plus per-category rating_* columns), in order.
+    Internal helper columns such as search_rank and source_file are dropped here."""
+    df = df.sort_values(["platform", "search_city", "search_rank", "id"], na_position="last",
+                        kind="mergesort").reset_index(drop=True)
     extra = sorted(c for c in df.columns if c.startswith("rating_") and c not in OUTPUT_COLUMNS)
     cols = [c for c in OUTPUT_COLUMNS if c in df.columns]
     pos = cols.index("rating_label") + 1 if "rating_label" in cols else len(cols)
     cols[pos:pos] = extra
-    df = df[cols]
-    return df.sort_values(["platform", "search_city", "search_rank", "id"], na_position="last",
-                          kind="mergesort").reset_index(drop=True)
+    return df[cols]
 
 
 def set_types(df: pd.DataFrame) -> pd.DataFrame:
@@ -79,8 +82,8 @@ def wrangle(paths: list[str | Path], known_cities: list[str] | None = None):
 
     df = pd.DataFrame([clean_row(r, city_lookup) for r in raw])
     df = drop_unusable(df, report)
-    df = deduplicate(df, report)
-    df = set_types(order_columns(df))
+    full = deduplicate(df, report)  # still has internal columns (source_file, search_rank)
+    df = set_types(order_columns(full))
     report.append(f"| **Final rows** ({len(df.columns)} columns) | **{len(df)}** |")
 
     counts = df.groupby(["market", "platform"], dropna=False).size().unstack(fill_value=0)
@@ -88,6 +91,7 @@ def wrangle(paths: list[str | Path], known_cities: list[str] | None = None):
     report += md_table(["Market", *counts.columns, "Total"],
                        [[m, *[int(v) for v in r], int(r.sum())] for m, r in counts.iterrows()]
                        + [["**Total**", *[f"**{int(v)}**" for v in counts.sum()], f"**{int(counts.values.sum())}**"]])
+    report += validation_report([Path(p) for p in paths], raw, full, df)
     report += quality_notes(df)
     return df, report
 

@@ -42,16 +42,19 @@ Edit that file, not this notebook.
 | 4 | Value parsers | `cleaning/parse.py` |
 | 5 | Transform one listing | `cleaning/transform.py` |
 | 6 | Data-quality checks | `cleaning/quality.py` |
-| 7 | Build the final table & save | `cleaning/pipeline.py` |
-| 8 | Quick look at the result | |"""),
+| 7 | Integration & validation checks | `cleaning/validate.py` |
+| 8 | Build the final table & save | `cleaning/pipeline.py` |
+| 9 | Quick look at the result | |"""),
 md("## 0. Setup & settings"),
 code("""import copy
+import difflib
 import html
 import json
 import math
 import os
 import re
 import sys
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -125,7 +128,8 @@ sections = [
     ("4. Value parsers", "src/cleaning/parse.py"),
     ("5. Transform one listing", "src/cleaning/transform.py"),
     ("6. Data-quality checks", "src/cleaning/quality.py"),
-    ("7. Build the final table & save", "src/cleaning/pipeline.py"),
+    ("7. Integration & validation checks", "src/cleaning/validate.py"),
+    ("8. Build the final table & save", "src/cleaning/pipeline.py"),
 ]
 for title, rel in sections:
     cells.append(md(f"## {title}\n\n_Source: `{rel}`_\n\n{doc(rel)}"))
@@ -144,7 +148,7 @@ code("""df = run(input_dirs=[resolve(d) for d in cfg["clean"]["input_dirs"]],
          output_csv=resolve(cfg["clean"]["output_csv"]),
          report_path=resolve(cfg["clean"]["report"]),
          known_cities=cfg["scrape"]["cities"])"""),
-md("## 8. Quick look at the result"),
+md("## 9. Quick look at the result"),
 code("""df.info()"""),
 code("""df.groupby(["platform", "market"])[["price_per_night", "rating_out_of_5", "bedrooms", "distance_to_center_km"]].median().round(2)"""),
 code("""df.head()"""),

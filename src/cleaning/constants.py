@@ -2,18 +2,20 @@
 
 LIST_SEP = " | "  # separator used when a list (amenities, house rules) is stored in one CSV cell
 
-# Raw fields that are dropped on purpose (image URLs are not analysed).
-DROP_FIELDS = {"images", "thumbnail"}
+# Raw fields that are dropped on purpose and never read: image URLs, links, host profile text,
+# free-text address parts, SEO text and blank/duplicate fields (not analysed, mostly blank,
+# repeat another column, or identify people/places). Host names are dropped in host_fields().
+DROP_FIELDS = {"images", "thumbnail", "url", "hostInfo", "neighborhood", "metaDescription",
+               "headline", "seoTitle", "amenitiesByCategory"}
 
 # Raw fields the cleaner reads. Anything else is listed as a warning in the cleaning report.
 HANDLED_FIELDS = {
-    "platform", "id", "url", "name", "headline", "propertyType", "roomType", "spaceType",
-    "locationSubtitle", "neighborhood", "address", "coordinates", "isExactLocation",
+    "platform", "id", "name", "propertyType", "roomType", "spaceType",
+    "locationSubtitle", "address", "coordinates", "isExactLocation",
     "overviewItems", "roomInfo", "personCapacity", "priceLabel", "originalPriceLabel",
     "avgNightlyLabel", "priceQualifier", "rating", "ratingLabel", "reviewsCount", "badges",
-    "isGuestFavorite", "isSuperhost", "host", "hostInfo", "amenities", "amenitiesCount",
-    "amenitiesByCategory", "houseRules", "categoryRatings", "description", "seoTitle",
-    "metaDescription", "search_city", "search_rank", "check_in", "check_out", "nights",
+    "isGuestFavorite", "isSuperhost", "host", "amenities", "amenitiesCount",
+    "houseRules", "categoryRatings", "description", "search_city", "search_rank", "check_in", "check_out", "nights",
     "scraped_at",
 } | DROP_FIELDS
 
@@ -33,8 +35,6 @@ US_STATES = {
     "tennessee": "TN", "texas": "TX", "utah": "UT", "vermont": "VT", "virginia": "VA",
     "washington": "WA", "west virginia": "WV", "wisconsin": "WI", "wyoming": "WY",
 }
-COUNTRIES = {"united states": "US", "usa": "US", "united states of america": "US", "canada": "CA",
-             "mexico": "MX", "united kingdom": "GB"}
 CURRENCIES = {"$": "USD", "US$": "USD", "CA$": "CAD", "C$": "CAD", "€": "EUR", "£": "GBP"}
 
 # Rating scale used by each platform (Vrbo rates out of 10, Airbnb out of 5).
@@ -64,19 +64,23 @@ AMENITY_FLAGS = {
     "has_gym": r"\bgym\b|exercise equipment",
 }
 
+# Final columns, in order. Not output on purpose (see docs/data_quality_log.md #23-#24):
+# url, host_profile_url, host_info_text, neighborhood, address_line, postal_code,
+# price_currency, meta_description, headline, country, seo_title, host_name,
+# amenities_by_category, and search_rank / source_file / search_city (used internally for
+# de-duplication, sorting and `market` only).
 OUTPUT_COLUMNS = [
-    "platform", "id", "url", "name", "headline", "property_type", "room_type",
-    "market", "city", "state", "country", "neighborhood", "address_line", "postal_code",
+    "platform", "id", "name", "property_type", "room_type",
+    "market", "city", "state",
     "lat", "lng", "is_exact_location", "distance_to_center_km",
     "guests", "bedrooms", "beds", "baths",
     "price_total", "price_nights", "price_per_night", "price_original_per_night",
-    "is_discounted", "price_currency",
+    "is_discounted",
     "rating", "rating_scale", "rating_out_of_5", "rating_label", "reviews_count",
     "is_guest_favorite", "is_superhost",
-    "host_name", "host_is_verified", "host_rating_count", "host_rating_avg", "host_years_hosting",
-    "host_response_rate_pct", "host_response_time", "host_profile_url", "host_info_text",
+    "host_is_verified", "host_rating_count", "host_rating_avg", "host_years_hosting",
+    "host_response_rate_pct", "host_response_time",
     "amenities_count", *AMENITY_FLAGS, "amenities",
     "check_in_time", "checkout_time", "pets_allowed", "house_rules",
-    "description", "seo_title", "meta_description", "amenities_by_category",
-    "search_city", "search_rank", "check_in", "check_out", "scraped_at", "source_file",
+    "description", "check_in", "check_out", "scraped_at",
 ]
