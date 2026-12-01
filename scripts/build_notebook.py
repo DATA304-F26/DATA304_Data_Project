@@ -40,6 +40,7 @@ Edit that file, not this notebook.
 | 2 | Lookup tables | `cleaning/constants.py` |
 | 3 | Load raw files | `cleaning/load.py` |
 | 4 | Value parsers | `cleaning/parse.py` |
+| 4b | Match amenities to the common list (fuzzy + spaCy) | `cleaning/amenity_match.py` |
 | 5 | Transform one listing | `cleaning/transform.py` |
 | 6 | Data-quality checks | `cleaning/quality.py` |
 | 7 | Integration & validation checks | `cleaning/validate.py` |
@@ -56,10 +57,12 @@ import re
 import sys
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
 import yaml
+from rapidfuzz import fuzz, process
 
 # Project root = the folder that holds config.yaml (works whether Jupyter starts in notebooks/ or the root).
 ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "config.yaml").exists())
@@ -126,6 +129,7 @@ sections = [
     ("2. Lookup tables", "src/cleaning/constants.py"),
     ("3. Load raw files", "src/cleaning/load.py"),
     ("4. Value parsers", "src/cleaning/parse.py"),
+    ("4b. Match amenities to the common list", "src/cleaning/amenity_match.py"),
     ("5. Transform one listing", "src/cleaning/transform.py"),
     ("6. Data-quality checks", "src/cleaning/quality.py"),
     ("7. Integration & validation checks", "src/cleaning/validate.py"),

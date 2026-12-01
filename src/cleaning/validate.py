@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .constants import LIST_SEP
+from .constants import AMENITY_FLAGS, LIST_SEP
 from .quality import md_table
 
 SPOT_CHECKS_PER_PLATFORM = 5
@@ -49,6 +49,10 @@ def _range_rules(df: pd.DataFrame) -> list[tuple[str, str, pd.Series, pd.Series]
     cats = _rating_categories(df)
     cat_vals = df[cats].apply(pd.to_numeric, errors="coerce") if cats else pd.DataFrame(index=df.index)
     amen_len = df["amenities"].fillna("").map(lambda s: len(s.split(LIST_SEP)) if s else 0)
+    std = df["amenities_std"].fillna("").map(lambda s: set(s.split(LIST_SEP)) if s else set())
+    flag_mismatch = pd.Series(False, index=df.index)
+    for col, name in AMENITY_FLAGS.items():
+        flag_mismatch |= df[col].notna() & (df[col].astype("boolean") != std.map(lambda s, n=name: n in s))
     expected_total = n("price_per_night") * n("price_nights")
     both_prices = has("price_original_per_night") & has("price_per_night")
     return [
@@ -82,6 +86,8 @@ def _range_rules(df: pd.DataFrame) -> list[tuple[str, str, pd.Series, pd.Series]
          (n("host_rating_avg") < 0) | (n("host_rating_avg") > 5)),
         ("FAIL", "`amenities_count` equals the number of items in `amenities`", has("amenities_count"),
          n("amenities_count") != amen_len),
+        ("FAIL", "Each `has_*` flag is True exactly when its standard name is in `amenities_std`",
+         has("amenities"), flag_mismatch),
         ("FAIL", "`check_in_time` / `checkout_time` are valid 24-hour times (HH:MM)",
          has("check_in_time") | has("checkout_time"),
          df["check_in_time"].dropna().map(lambda t: not _TIME.match(str(t))).reindex(df.index, fill_value=False)

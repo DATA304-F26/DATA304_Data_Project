@@ -1,6 +1,6 @@
 # Cleaning report
 
-Generated 2026-12-01T13:18:39+00:00 by `scripts/clean.py`. Output: `listings_clean.csv` (2058 rows, 58 columns).
+Generated 2026-12-01T17:35:22+00:00 by `scripts/clean.py`. Output: `listings_clean.csv` (2058 rows, 59 columns).
 
 ## Input files (10)
 
@@ -22,7 +22,7 @@ Generated 2026-12-01T13:18:39+00:00 by `scripts/clean.py`. Output: `listings_cle
 | Raw rows loaded | 2058 |
 | Rows dropped for missing platform or id | 0 |
 | Duplicate listings removed (same platform + id) | 0 |
-| **Final rows** (58 columns) | **2058** |
+| **Final rows** (59 columns) | **2058** |
 
 ## Listings by market and platform
 
@@ -39,7 +39,7 @@ Generated 2026-12-01T13:18:39+00:00 by `scripts/clean.py`. Output: `listings_cle
 
 ### Row counts per input file
 
-Raw fields are the distinct fields in each export; they are mapped onto **58 output columns**.
+Raw fields are the distinct fields in each export; they are mapped onto **59 output columns**.
 
 | Input file | Raw fields | Raw rows | Rows in final table | Rows removed |
 |---|---|---|---|---|
@@ -85,6 +85,7 @@ Raw fields are the distinct fields in each export; they are mapped onto **58 out
 | `host_response_rate_pct` between 0 and 100 | 1702 | 0 | PASS |
 | `host_rating_avg` between 0 and 5 | 1729 | 0 | PASS |
 | `amenities_count` equals the number of items in `amenities` | 2058 | 0 | PASS |
+| Each `has_*` flag is True exactly when its standard name is in `amenities_std` | 2058 | 0 | PASS |
 | `check_in_time` / `checkout_time` are valid 24-hour times (HH:MM) | 328 | 0 | PASS |
 | `bedrooms` ≤ 10, `baths` ≤ 10, `beds` ≤ 30, `guests` ≤ 30 | 2058 | 0 | PASS |
 | `price_per_night` ≤ $5,000 | 2058 | 1 | **WARN** |

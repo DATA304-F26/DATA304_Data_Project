@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from .amenity_match import standardize
 from .constants import AMENITY_FLAGS, CITY_ALIASES, CITY_CENTERS, LIST_SEP, RATING_SCALE
 from .parse import (
     blank, city_slug, clean_description, coalesce_bool, haversine_km,
@@ -136,10 +137,11 @@ def amenities(r: dict, out: dict) -> None:
     items = [norm_text(a) for a in _list(r.get("amenities")) if isinstance(a, str) and not blank(a)]
     items = list(dict.fromkeys(a for a in items if a))  # drop duplicates, keep order
     out["amenities_count"] = len(items) if items else None
-    blob = " ; ".join(items).lower()
-    for col, pattern in AMENITY_FLAGS.items():
-        out[col] = bool(re.search(pattern, blob)) if items else None
+    std = standardize(items)  # common amenity names (fuzzy + spaCy matching, see amenity_match.py)
+    for col, name in AMENITY_FLAGS.items():
+        out[col] = (name in std) if items else None
     out["amenities"] = LIST_SEP.join(items) if items else None
+    out["amenities_std"] = LIST_SEP.join(std) if std else None
 
 
 def rules(r: dict, out: dict) -> None:

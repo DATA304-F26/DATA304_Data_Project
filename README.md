@@ -33,7 +33,7 @@ cd DATA304_Data_Project
 # 1. Create the environment (once)
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt   # includes spaCy's en_core_web_sm model
 #    (or do steps 1 and 2 in one go with: ./run_pipeline.sh --setup --clean-only)
 
 # 2. Rebuild the processed dataset from the committed raw data
@@ -108,9 +108,10 @@ config.yaml ─┐
 │   ├── run_scrape.py          scraping jobs: search → listing details → raw JSON file
 │   ├── parsers/               Airbnb / Vrbo clients, HTTP client with retries & proxy
 │   └── cleaning/
-│       ├── constants.py       lookup tables, amenity patterns, output column order
+│       ├── constants.py       lookup tables, common amenity list, output column order
 │       ├── load.py            read raw JSON / flattened CSV into one shape
 │       ├── parse.py           value parsers: prices, room counts, locations, text
+│       ├── amenity_match.py   raw amenity text → common amenity names (fuzzy + spaCy)
 │       ├── transform.py       one raw listing → one clean row
 │       ├── pipeline.py        combine, drop bad rows, de-duplicate, type, write files
 │       └── quality.py         data-quality summary for the report
