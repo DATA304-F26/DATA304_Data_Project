@@ -132,4 +132,32 @@ row counts and the issues that remain.
 
 ## Team
 
-Commits come from every team member; see the GitHub contributor history.
+Contributor history from GitHub, newest first. GitHub usernames: `CyberA183` (Ariel Thompson) and `hwillmarth` (Hailey Willmarth).
+
+| Commit | Date | Title | Author | Co-author |
+|---|---|---|---|---|
+| `8d381cf` | 2026-12-01 | chore: Cleaned up all the comments and converted to third-person | CyberA183 |  |
+| `bba1d23` | 2026-12-01 | Data Dictionary | hwillmarth |  |
+| `c4e4920` | 2026-11-30 | fix: Merged all team files | CyberA183 | hwillmarth |
+| `30c1321` | 2026-12-01 | Drop unneeded columns, redact contact info, and add validation report | CyberA183 |  |
+| `8a4708d` | 2026-11-30 | Add data-quality log and pipeline script for scraping and cleaning | CyberA183 |  |
+| `ccfa5eb` | 2026-11-30 | Add scripts for rebuilding notebooks and cleaning raw data | CyberA183 |  |
+| `8eb3644` | 2026-11-30 | feat: Implement data transformation functions for Airbnb and Vrbo listings | CyberA183 |  |
+| `622b994` | 2026-11-30 | feat: Add cleaning pipeline modules for Airbnb and Vrbo data processing | CyberA183 |  |
+| `8ee3c81` | 2026-11-30 | feat: Implement configuration support scraping for AirBnB and Vrbo scraping | CyberA183 |  |
+| `eb8d4a2` | 2026-11-30 | feat: Add configuration files for scraping and data processing | CyberA183 |  |
+| `0ea85f5` | 2026-11-30 | chore: Archived old .csv and .json files | CyberA183 |  |
+| `d31d891` | 2026-11-30 | Merge branch 'main' of https://github.com/CyberA183/DATA304_Data_Project | CyberA183 |  |
+| `69f147c` | 2026-11-30 | Rename Draft 2 | hwillmarth |  |
+| `e5baf1f` | 2026-11-30 | Add per-city Airbnb and Vrbo raw datasets. Store the raw scrapes as one CSV per platform and city under data/raw/airbnb/ and data/raw/vrbo/. | CyberA183 |  |
+| `35638a6` | 2026-11-30 | Draft 2 | hwillmarth |  |
+| `ad80d0c` | 2026-11-30 | Rename 304 Deliverable Draft.docx to 304 Report/Draft 1 | hwillmarth |  |
+| `a5fb6a6` | 2026-11-29 | Report Draft | hwillmarth |  |
+| `21eb3b5` | 2026-11-29 | Airbnb Cleaning Draft | hwillmarth |  |
+| `94a45c1` | 2026-11-28 | Added more scraping functionality for Airbnb and Vrbo | CyberA183 |  |
+| `18c94b8` | 2026-11-19 | chore: Connverting .json file into .csv file for easy handling | CyberA183 |  |
+| `2eaa027` | 2026-11-01 | Delete draft 2  directory | hwillmarth |  |
+| `2486a28` | 2026-11-01 | Airbnb Scraping/Wrangling | hwillmarth |  |
+| `790cb6e` | 2026-11-01 | Create Info | hwillmarth |  |
+| `f1bf8ce` | 2026-10-08 | feat: add persistent history store, async HTTP client with proxy rotation, and Vrbo scraper | CyberA183 |  |
+| `94134b7` | 2026-10-07 | Initial commit | CyberA183 |  |
