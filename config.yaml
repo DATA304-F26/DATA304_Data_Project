@@ -1,8 +1,8 @@
 # ---------------------------------------------------------------------------
-# Pipeline settings. Edit this file instead of the Python code.
+# Pipeline settings. These are changed here rather than in the Python code.
 #
-#   ./run_pipeline.sh               scrape (using the settings below), then clean
-#   ./run_pipeline.sh --clean-only  rebuild data/processed/ from data/raw/ only
+#   ./run_pipeline.sh               scrapes (using the settings below), then cleans
+#   ./run_pipeline.sh --clean-only  rebuilds data/processed/ from data/raw/ only
 #
 # Any value can also be overridden for one run from the command line, e.g.
 #   python scripts/scrape.py --city "Austin, TX" --max-listings 25
@@ -26,7 +26,7 @@ scrape:
   # Maximum number of NEW listings to collect per platform, per city.
   max_listings: 100
 
-  # Stay dates used for prices. Leave check_in empty to use today + days_until_check_in.
+  # Stay dates used for prices. An empty check_in means today + days_until_check_in.
   check_in:                 # e.g. 2026-12-14
   days_until_check_in: 14
   nights: 5
@@ -36,8 +36,8 @@ scrape:
   airbnb_room_types:
     - "Entire home/apt"
 
-  # false = skip listings already saved somewhere in data/raw/ (so each run adds new ones)
-  # true  = collect them again
+  # false = skips listings already saved somewhere in data/raw/ (so each run adds new ones)
+  # true  = collects them again
   include_existing: false
 
 clean:

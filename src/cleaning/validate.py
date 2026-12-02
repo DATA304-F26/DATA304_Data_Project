@@ -156,7 +156,7 @@ def required_checks(df: pd.DataFrame) -> list[str]:
     return md_table(["Required column", "Blank rows", "Status"], rows)
 
 
-# --- Spot checks: re-read the raw value with simple, independent parsing -------------------
+# --- Spot checks: the raw value is re-read with simple, independent parsing --------------
 
 def _num(text) -> float | None:
     """First number in a raw value ('$1,392 total' -> 1392.0)."""
@@ -213,7 +213,7 @@ def spot_checks(df: pd.DataFrame, raw: list[dict]) -> tuple[list[str], int, int]
             raw_rating = None  # "0 with no reviews" means not rated yet (data-quality log #7)
         raw_bed = _raw_bedrooms(r)
         checks = [(raw_price, clean_price), (raw_rating, c["rating"]), (raw_reviews, c["reviews_count"])]
-        if raw_bed is not None:  # only compare when the raw text states it
+        if raw_bed is not None:  # compared only when the raw text states it
             checks.append((raw_bed, c["bedrooms"]))
         ok = bool(r) and all(_same(a, b) for a, b in checks)
         matched += ok

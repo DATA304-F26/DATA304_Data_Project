@@ -32,7 +32,7 @@ def find_raw_files(input_dirs: list[str | Path]) -> list[Path]:
 
 
 def _scalar(v: str):
-    """CSV cells are text; turn 'true'/'false' into booleans and null markers into None."""
+    """CSV cells are text; this turns 'true'/'false' into booleans and null markers into None."""
     s = v.strip()
     if s.lower() in NULL_STRINGS:
         return None
@@ -42,7 +42,7 @@ def _scalar(v: str):
 
 
 def _listify(node):
-    """Turn dicts whose keys are all 0..n into lists (bottom-up)."""
+    """Turns dicts whose keys are all 0..n into lists (bottom-up)."""
     if isinstance(node, dict):
         node = {k: _listify(v) for k, v in node.items()}
         if node and all(isinstance(k, str) and k.isdigit() for k in node):

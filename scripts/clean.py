@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Clean every raw file in the configured folders into data/processed/.
+"""Cleans every raw file in the configured folders into data/processed/.
 
-    python scripts/clean.py                     # use config.yaml
+    python scripts/clean.py                     # uses config.yaml
     python scripts/clean.py --config my.yaml
     python scripts/clean.py --inputs data/raw/airbnb --output out.csv
 """

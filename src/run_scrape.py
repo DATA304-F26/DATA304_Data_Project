@@ -3,7 +3,8 @@
 Writes one raw JSON export per platform and city to data/raw/<platform>/, in the same
 shape as the Apify dataset export, so the cleaning step can read it with the other files.
 
-Normally you do not call this file directly: edit config.yaml and run
+This file is normally not called directly: settings are edited in config.yaml and the
+pipeline is run with
     ./run_pipeline.sh            (or)   python scripts/scrape.py
 
 For a single one-off run (from the project root):
@@ -11,8 +12,8 @@ For a single one-off run (from the project root):
     python -m src.run_scrape vrbo   --city "Boston, MA"    --limit 50
 
 Vrbo is guarded by DataDome/Akamai and rejects direct requests (HTTP 429), so it needs
-a proxy that solves that challenge (e.g. the Apify Unblocker proxy URL). Put it in .env
-as VRBO_PROXY_URL (see .env.example) or pass --proxy.
+a proxy that solves that challenge (e.g. the Apify Unblocker proxy URL). It is read from .env
+as VRBO_PROXY_URL (see .env.example) or passed with --proxy.
 """
 
 from __future__ import annotations
@@ -93,7 +94,7 @@ async def scrape_airbnb(job: ScrapeJob, skip: set[str]) -> list[dict]:
         if not det:
             return None
         merged = {**row, **{k: v for k, v in det.items() if v not in (None, [], {}, "")}}
-        # Keep the search-card price; the detail page has none.
+        # Keeps the search-card price; the detail page has none.
         for k in ("priceLabel", "originalPriceLabel", "priceQualifier"):
             merged[k] = row.get(k)
         return merged
@@ -137,7 +138,7 @@ async def scrape_vrbo(job: ScrapeJob, skip: set[str]) -> list[dict]:
 
 
 def run_job(job: ScrapeJob) -> Path | None:
-    """Scrape one platform + city and save the raw rows. Returns the file written (or None)."""
+    """Scrapes one platform + city and saves the raw rows. Returns the file written (or None)."""
     skip = set() if job.include_existing else existing_ids(job.platform, job.raw_dir)
     fn = scrape_airbnb if job.platform == "airbnb" else scrape_vrbo
     rows = asyncio.run(fn(job, skip))

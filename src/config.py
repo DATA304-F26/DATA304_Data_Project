@@ -1,4 +1,4 @@
-"""Read config.yaml and fill in defaults, so scripts never hard-code cities or limits."""
+"""Reads config.yaml and fills in defaults, so scripts never hard-code cities or limits."""
 
 from __future__ import annotations
 

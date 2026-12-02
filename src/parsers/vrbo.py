@@ -198,7 +198,7 @@ class VrboScraper:
 
     async def search(self, *, region_id=None, region_name=None, bounds=None, checkin=None,
                      checkout=None, adults=2, max_listings=500, sort="RECOMMENDED"):
-        """Yield unique Vrbo listing rows for a market."""
+        """Yields unique Vrbo listing rows for a market."""
         seen: set[str] = set()
         start = 0
         page_size = 50
@@ -240,7 +240,7 @@ class VrboScraper:
         return parse_rates(data.get("propertyRatesDateSelector") or {})
 
     async def rates_batch(self, eids: list[str], date_from: str, date_to: str) -> dict[str, dict]:
-        """Fetch nightly rate calendars for several properties in one aliased request."""
+        """Fetches nightly rate calendars for several properties in one aliased request."""
         if not eids:
             return {}
         parts = []
@@ -273,7 +273,7 @@ class VrboScraper:
         return parse_detail(data, property_id)
 
     async def resolve_listing_number(self, listing_number: str) -> str | None:
-        """Resolve a public Vrbo listing number (e.g. from a /1234567 URL) to the internal
+        """Resolves a public Vrbo listing number (e.g. from a /1234567 URL) to the internal
         Expedia property id used by the API."""
         url = f"https://www.vrbo.com/{listing_number}"
         res = await self.client.request("GET", url, timeout=90,

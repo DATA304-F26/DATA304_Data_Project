@@ -36,7 +36,7 @@ def drop_unusable(df: pd.DataFrame, report: list[str]) -> pd.DataFrame:
 
 
 def deduplicate(df: pd.DataFrame, report: list[str]) -> pd.DataFrame:
-    """Keep one row per (platform, id): the most recent scrape, then the most complete row."""
+    """Keeps one row per (platform, id): the most recent scrape, then the most complete row."""
     df = df.assign(_filled=df.notna().sum(axis=1))
     df = df.sort_values(["scraped_at", "_filled", "source_file"], ascending=[False, False, True],
                         na_position="last", kind="mergesort")
@@ -47,7 +47,7 @@ def deduplicate(df: pd.DataFrame, report: list[str]) -> pd.DataFrame:
 
 
 def order_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """Sort rows, then keep only OUTPUT_COLUMNS (plus per-category rating_* columns), in order.
+    """Sorts rows, then keeps only OUTPUT_COLUMNS (plus per-category rating_* columns), in order.
     Internal helper columns such as search_rank and source_file are dropped here."""
     df = df.sort_values(["platform", "search_city", "search_rank", "id"], na_position="last",
                         kind="mergesort").reset_index(drop=True)
@@ -70,7 +70,7 @@ def set_types(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def wrangle(paths: list[str | Path], known_cities: list[str] | None = None):
-    """Clean the given raw files. Returns (DataFrame, list of report lines)."""
+    """Cleans the given raw files. Returns (DataFrame, list of report lines)."""
     city_lookup = {city_slug(c): c for c in (known_cities or [])}
     raw = load_rows(paths)
     report = [f"## Input files ({len(paths)})", ""]
@@ -98,7 +98,7 @@ def wrangle(paths: list[str | Path], known_cities: list[str] | None = None):
 
 def run(input_dirs: list[str | Path], output_csv: str | Path, report_path: str | Path,
         known_cities: list[str] | None = None) -> pd.DataFrame:
-    """Find raw files, clean them, and write the processed CSV + cleaning report."""
+    """Finds raw files, cleans them, and writes the processed CSV + cleaning report."""
     paths = find_raw_files(input_dirs)
     if not paths:
         raise SystemExit(f"No raw .csv/.json files found in {list(map(str, input_dirs))}")

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Scrape every platform x city listed in config.yaml into data/raw/<platform>/.
+"""Scrapes every platform x city listed in config.yaml into data/raw/<platform>/.
 
-    python scripts/scrape.py                          # use config.yaml
+    python scripts/scrape.py                          # uses config.yaml
     python scripts/scrape.py --config my.yaml
     python scripts/scrape.py --city "Austin, TX" --max-listings 25 --platforms airbnb
 
 Command-line options override the matching config value for this run only.
-Vrbo needs VRBO_PROXY_URL (put it in .env, see .env.example); without it Vrbo is skipped.
+Vrbo needs VRBO_PROXY_URL (set in .env, see .env.example); without it Vrbo is skipped.
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ def main(argv=None) -> int:
                             proxy=proxy, include_existing=bool(s["include_existing"]), raw_dir=raw_dir)
             try:
                 run_job(job)
-            except Exception as exc:  # keep going with the other cities
+            except Exception as exc:  # continues with the other cities
                 print(f"[{platform}] {city}: FAILED - {exc}")
                 failures.append(f"{platform}/{city}")
     if failures:

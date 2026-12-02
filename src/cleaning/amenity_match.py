@@ -1,4 +1,4 @@
-"""Match raw amenity text to the common amenity list in constants.AMENITY_ALIASES.
+"""Matches raw amenity text to the common amenity list in constants.AMENITY_ALIASES.
 
 Airbnb and Vrbo word the same amenity in many ways ("Wifi", "Available in the apartment:
 Free WiFi", "Internet access"), so each raw amenity goes through these steps, stopping at
@@ -62,7 +62,7 @@ def _tidy(s: str) -> str:
 
 
 def core_text(text: str) -> str:
-    """Lowercase and cut off the details around an amenity, keeping words like "private".
+    """Lowercases and cuts off the details around an amenity, keeping words like "private".
 
     "Available in the apartment: Free WiFi"     -> "free wifi"
     "Private backyard – Not fully fenced"       -> "private backyard"
@@ -119,7 +119,7 @@ def _spacy_lookup(doc) -> list[str]:
             found.append(hit)
     if not found:
         # The small spaCy model sometimes mis-tags short fragments ("GE oven" parsed with
-        # "oven" as a proper-noun root and no noun chunk), so fall back to the whole text.
+        # "oven" as a proper-noun root and no noun chunk), so the matcher falls back to the whole text.
         hit = _phrase_lookup(list(doc))
         if hit:
             found.append(hit)
@@ -136,8 +136,8 @@ def match_amenity(raw: str) -> tuple[tuple[str, ...], str]:
     core = core_text(raw)
     s = simplify(raw)
     if "," in core and core not in _ALIAS_TO_STD:
-        # A list in one string ("Kitchen, playground, game room, skiing nearby"): match each
-        # part on its own, so one "nearby" or "no" part does not discard the rest.
+        # A list in one string ("Kitchen, playground, game room, skiing nearby"): each
+        # part is matched on its own, so one "nearby" or "no" part does not discard the rest.
         found: list[str] = []
         for part in core.split(","):
             found += [std for std in match_amenity(part.strip())[0] if std not in found]

@@ -1,6 +1,6 @@
-"""Rebuild notebooks/pipeline.ipynb from the src/ modules so the notebook never drifts from the scripts.
+"""Rebuilds notebooks/pipeline.ipynb from the src/ modules so the notebook never drifts from the scripts.
 
-Run after changing any file in src/cleaning/:  python scripts/build_notebook.py
+It is run after any file in src/cleaning/ changes:  python scripts/build_notebook.py
 """
 import re, sys
 from pathlib import Path
@@ -31,7 +31,7 @@ cleaning code shown inline. The script and module versions live in `scripts/` an
 this notebook was generated from that same code, so the output is identical.
 
 **Settings come from `config.yaml`** in the project root (cities, max listings, dates, paths).
-Edit that file, not this notebook.
+Settings are changed in that file, not in this notebook.
 
 | Step | Section | Module in `src/` |
 |---|---|---|
@@ -75,7 +75,7 @@ code(body("src/config.py", [r"^ROOT = .*\n", r"^DEFAULT_CONFIG = .*\n"]).replace
      + "\n\ncfg = load_config(CONFIG_PATH)\nprint(json.dumps(cfg, indent=2, default=str))"),
 md("""## 1. Scrape (optional)
 
-Set `RUN_SCRAPE = True` in the setup cell to collect new listings for every platform × city in
+Setting `RUN_SCRAPE = True` in the setup cell collects new listings for every platform × city in
 `config.yaml`. New raw files are written to `data/raw/<platform>/`. Vrbo needs `VRBO_PROXY_URL` in `.env`.
 
 The scrapers themselves (`src/parsers/`) are large HTTP/GraphQL clients, so they are imported rather

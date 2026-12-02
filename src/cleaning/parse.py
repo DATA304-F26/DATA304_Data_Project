@@ -23,7 +23,7 @@ def blank(v) -> bool:
 
 
 def norm_text(s):
-    """Unescape HTML entities, replace non-breaking spaces, collapse repeated spaces."""
+    """Unescapes HTML entities, replaces non-breaking spaces, collapses repeated spaces."""
     if not isinstance(s, str):
         return s
     s = s.replace(" ", " ").replace("\xa0", " ")
@@ -92,7 +92,7 @@ def parse_time(text):
 
 
 def parse_room_counts(texts: list[str]):
-    """Pull bedrooms / beds / baths / guests out of free-text items like
+    """Pulls bedrooms / beds / baths / guests out of free-text items like
     '2 bedrooms', '3 beds', '1.5 shared baths', '2+ bathrooms', 'Sleeps 6', 'Studio'."""
     cleaned = [norm_text(t) for t in texts if isinstance(t, str)]
     pool = " ; ".join(t.lower() for t in cleaned if t)
@@ -153,7 +153,7 @@ REDACTED = "[removed]"
 
 
 def redact_contacts(s):
-    """Replace phone numbers, email addresses and host-profile links with '[removed]'."""
+    """Replaces phone numbers, email addresses and host-profile links with '[removed]'."""
     if not isinstance(s, str):
         return s
     for pattern in (_PROFILE_LINK, _EMAIL, _PHONE):
@@ -162,7 +162,7 @@ def redact_contacts(s):
 
 
 def clean_description(s):
-    """Strip HTML tags, keep paragraph breaks."""
+    """Strips HTML tags, keeping paragraph breaks."""
     if not isinstance(s, str):
         return None
     s = re.sub(r"<\s*br\s*/?>", "\n", s, flags=re.I)

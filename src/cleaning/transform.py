@@ -28,7 +28,7 @@ def _list(v) -> list:
 
 
 def search_city_for(r: dict, known_cities: dict[str, str]) -> str | None:
-    """The city that was searched. Older exports did not store it, so fall back to the file name."""
+    """The city that was searched. Older exports did not store it, so it falls back to the file name."""
     if not blank(r.get("search_city")):
         return norm_text(r["search_city"])
     slug = r.get("_city_slug")
@@ -56,7 +56,7 @@ def location(r: dict, out: dict, known_cities: dict[str, str]) -> None:
     out["market"] = out["search_city"].split(",")[0].strip() if out["search_city"] else None
     city = CITY_ALIASES.get(norm_text(city), norm_text(city))
     if blank(state) and city and city == out["market"] and "," in (out["search_city"] or ""):
-        state = out["search_city"].split(",")[-1]  # no state in the raw address: use the searched market's
+        state = out["search_city"].split(",")[-1]  # no state in the raw address: the searched market's is used
     out["city"], out["state"] = city, norm_state(state)
     lat, lng = to_float(coord.get("lat")), to_float(coord.get("lng"))
     if lat is not None and lng is not None and not (-90 <= lat <= 90 and -180 <= lng <= 180 and (lat, lng) != (0, 0)):
@@ -68,7 +68,7 @@ def location(r: dict, out: dict, known_cities: dict[str, str]) -> None:
 
 
 def size(r: dict, out: dict, extra_texts: list[str]) -> None:
-    # Vrbo sometimes lists only the bathroom count among its amenities ("2 bathrooms"): use it last.
+    # Vrbo sometimes lists only the bathroom count among its amenities ("2 bathrooms"): it is used last.
     amenity_counts = [a for a in _list(r.get("amenities")) if isinstance(a, str)
                       and re.fullmatch(r"\s*\d+(?:\.\d+)?\+?\s+(?:bedrooms?|bathrooms?)\s*", a, re.I)]
     texts = _list(r.get("overviewItems")) + _list(r.get("roomInfo")) + extra_texts + amenity_counts
@@ -135,7 +135,7 @@ def host_fields(r: dict, out: dict) -> None:
 
 def amenities(r: dict, out: dict) -> None:
     items = [norm_text(a) for a in _list(r.get("amenities")) if isinstance(a, str) and not blank(a)]
-    items = list(dict.fromkeys(a for a in items if a))  # drop duplicates, keep order
+    items = list(dict.fromkeys(a for a in items if a))  # drops duplicates, keeps order
     out["amenities_count"] = len(items) if items else None
     std = standardize(items)  # common amenity names (fuzzy + spaCy matching, see amenity_match.py)
     for col, name in AMENITY_FLAGS.items():

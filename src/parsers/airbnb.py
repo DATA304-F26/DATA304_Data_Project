@@ -76,7 +76,7 @@ class AirbnbScraper:
 
     # ---- persisted-query hash self-healing -------------------------------------------------
     async def _resolve_hash(self, operation: str) -> str | None:
-        """Fetch the current operationId for a GraphQL operation from Airbnb's JS bundles."""
+        """Fetches the current operationId for a GraphQL operation from Airbnb's JS bundles."""
         async with self._hash_lock:
             pages = {
                 "StaysSearch": "https://www.airbnb.com/s/homes",
@@ -103,7 +103,7 @@ class AirbnbScraper:
 
     async def _gql(self, operation: str, variables: dict, method: str = "POST",
                    ok_key: str | None = "data") -> Any | None:
-        """Call a persisted GraphQL query, refreshing the hash once if it is rejected."""
+        """Calls a persisted GraphQL query, refreshing the hash once if it is rejected."""
         for refresh in (False, True):
             if refresh:
                 if not await self._resolve_hash(operation):
@@ -173,7 +173,7 @@ class AirbnbScraper:
             return None
 
     async def _collect_tile(self, extra: dict, remaining: int, max_pages: int) -> tuple[dict, dict | None, bool]:
-        """Return (listings_by_id, map_bounds_hint, saturated) for a single tile/query."""
+        """Returns (listings_by_id, map_bounds_hint, saturated) for a single tile/query."""
         found: dict[str, dict] = {}
         stays = await self._search_page(extra, None)
         if not stays:
@@ -206,12 +206,12 @@ class AirbnbScraper:
     async def search(self, *, query: str | None = None, bounds: dict | None = None,
                      extra_filters: dict | None = None, max_listings: int = 500,
                      max_tiles: int = 40, max_pages: int = 15, subdivide: bool = True):
-        """Yield unique listing rows for a market. bounds = {ne_lat,ne_lng,sw_lat,sw_lng}."""
+        """Yields unique listing rows for a market. bounds = {ne_lat,ne_lng,sw_lat,sw_lng}."""
         extra_filters = extra_filters or {}
         seen: set[str] = set()
 
         def take(rows: dict):
-            """Yield only the not-yet-seen rows, stopping exactly at max_listings."""
+            """Yields only the not-yet-seen rows, stopping exactly at max_listings."""
             for lid, row in rows.items():
                 if len(seen) >= max_listings:
                     return
@@ -219,7 +219,7 @@ class AirbnbScraper:
                     seen.add(lid)
                     yield row
 
-        # Seed bounds: explicit bounds, else derive from a query search's map hint.
+        # Seed bounds: explicit bounds, else derived from a query search's map hint.
         seed_bounds = None
         if bounds:
             seed_bounds = bounds

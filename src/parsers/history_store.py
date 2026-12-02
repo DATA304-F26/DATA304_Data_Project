@@ -60,7 +60,7 @@ class HistoryStore:
         rec = await self.get(platform, listing_id)
         snaps = rec.get("snapshots") or []
         snaps.append(snapshot)
-        # Keep the earliest snapshot (baseline for booked/blocked) plus the most recent ones.
+        # Keeps the earliest snapshot (baseline for booked/blocked) plus the most recent ones.
         if len(snaps) > MAX_SNAPSHOTS:
             snaps = [snaps[0]] + snaps[-(MAX_SNAPSHOTS - 1):]
         rec["snapshots"] = snaps

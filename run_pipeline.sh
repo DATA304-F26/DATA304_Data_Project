@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Run the whole pipeline: scrape -> clean.
+# Runs the whole pipeline: scrape -> clean.
 #
-#   ./run_pipeline.sh                  scrape the cities in config.yaml, then clean everything
-#   ./run_pipeline.sh --clean-only     skip scraping; rebuild data/processed/ from data/raw/
-#                                      (use this to reproduce the submitted dataset)
-#   ./run_pipeline.sh --scrape-only    scrape but don't clean
+#   ./run_pipeline.sh                  scrapes the cities in config.yaml, then cleans everything
+#   ./run_pipeline.sh --clean-only     skips scraping; rebuilds data/processed/ from data/raw/
+#                                      (reproduces the submitted dataset)
+#   ./run_pipeline.sh --scrape-only    scrapes but does not clean
 #   ./run_pipeline.sh --config other.yaml
-#   ./run_pipeline.sh --setup          create .venv and install requirements.txt first
+#   ./run_pipeline.sh --setup          creates .venv and installs requirements.txt first
 #
 # Settings (cities, max listings, dates...) live in config.yaml.
 
@@ -43,7 +43,7 @@ if [[ "$DO_SETUP" == 1 ]]; then
   .venv/bin/python -m pip install -r requirements.txt
 fi
 
-# Use the project virtualenv if it exists, otherwise whatever python3 is on PATH.
+# Uses the project virtualenv if it exists, otherwise whatever python3 is on PATH.
 if [[ -x .venv/bin/python ]]; then
   PY=.venv/bin/python
 else

@@ -96,7 +96,7 @@ class RequestClient:
         timeout: int = 45,
         ok_predicate=None,
     ) -> HttpResult:
-        """Perform one request with retries. `ok_predicate(status, text)` decides success
+        """Performs one request with retries. `ok_predicate(status, text)` decides success
         beyond the HTTP status (e.g. body must contain an expected key)."""
         loop = asyncio.get_event_loop()
         attempt = 0
@@ -137,7 +137,7 @@ class RequestClient:
             if ok:
                 return last
             if status not in RETRY_STATUSES and status != 200:
-                # Non-retryable HTTP error (e.g. 400/404) - return immediately.
+                # Non-retryable HTTP error (e.g. 400/404) - returns immediately.
                 return last
             await self._sleep_backoff(attempt)
         return last if last is not None else HttpResult(0, "", False, 0.0, error="no_attempt")

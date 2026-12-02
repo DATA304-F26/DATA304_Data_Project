@@ -41,7 +41,7 @@ CURRENCIES = {"$": "USD", "US$": "USD", "CA$": "CAD", "C$": "CAD", "€": "EUR",
 RATING_SCALE = {"airbnb": 5, "vrbo": 10}
 
 # Approximate city-centre coordinates (lat, lng) for distance_to_center_km.
-# Add a line here when a new city is added to config.yaml; unknown cities get an empty distance.
+# A line is added here when a new city is added to config.yaml; unknown cities get an empty distance.
 CITY_CENTERS = {
     "boston": (42.3601, -71.0589),
     "chicago": (41.8781, -87.6298),
